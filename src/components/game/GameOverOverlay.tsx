@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
 
 import { qualifies, submitScore } from '@/hooks/use-leaderboard'
@@ -6,13 +7,13 @@ interface GameOverOverlayProps {
   score: number
   level: number
   onPlayAgain: () => void
-  onSubmitted: (date: string) => void
 }
 
-export function GameOverOverlay({ score, level, onPlayAgain, onSubmitted }: GameOverOverlayProps) {
+export function GameOverOverlay({ score, level, onPlayAgain }: GameOverOverlayProps) {
   // Snapshot at mount: whether this run makes the board, before anything else is submitted.
   const [needsEntry, setNeedsEntry] = useState(() => qualifies(score))
   const [initials, setInitials] = useState('')
+  const [savedDate, setSavedDate] = useState<string | null>(null)
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -20,8 +21,8 @@ export function GameOverOverlay({ score, level, onPlayAgain, onSubmitted }: Game
     if (!clean) return
     const date = new Date().toISOString()
     submitScore({ initials: clean, score, level, date })
+    setSavedDate(date)
     setNeedsEntry(false)
-    onSubmitted(date)
   }
 
   return (
@@ -65,13 +66,22 @@ export function GameOverOverlay({ score, level, onPlayAgain, onSubmitted }: Game
           </div>
         </form>
       ) : (
-        <button
-          type="button"
-          onClick={onPlayAgain}
-          className="rounded-xl bg-neon-cyan px-8 py-3 text-lg font-extrabold text-void shadow-glow-cyan transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
-        >
-          Play again
-        </button>
+        <div className="flex flex-col items-center gap-3">
+          <button
+            type="button"
+            onClick={onPlayAgain}
+            className="rounded-xl bg-neon-cyan px-8 py-3 text-lg font-extrabold text-void shadow-glow-cyan transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
+          >
+            Play again
+          </button>
+          <Link
+            to="/leaderboard"
+            search={{ highlight: savedDate ?? undefined }}
+            className="text-sm font-semibold text-neon-cyan hover:underline"
+          >
+            View leaderboard
+          </Link>
+        </div>
       )}
     </div>
   )
