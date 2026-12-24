@@ -27,4 +27,4 @@ yarn validate   # typecheck + lint + format:check + build
 ## Deploy
 
 Pushing to `master` builds and publishes to GitHub Pages via `.github/workflows/deploy.yml`.
-Live: https://ilken.github.io/GameOfColours/
+Live: https://ilken.pages.dev/GameOfColours/
